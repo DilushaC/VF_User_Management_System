@@ -3,8 +3,582 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!-- Start Content-->
-<div class="row p-2">
-    <h1>Dashboard</h1>
+<style>
+    /* Reuses the same tokens as _Layout.cshtml so this page feels native to the shell */
+    :root {
+        --um-bg: #0b1220;
+        --um-panel: #111a2c;
+        --um-panel-2: #16203a;
+        --um-line: rgba(148, 163, 184, 0.14);
+        --um-text: #f1f5f9;
+        --um-muted: #8a97ac;
+        --um-accent: #38bdf8;
+        --um-accent-dim: rgba(56, 189, 248, 0.14);
+        --um-content-bg: #f4f6fa;
+        --um-card-bg: #ffffff;
+    }
+
+    .dash-wrap {
+        padding: 24px 28px 40px;
+    }
+
+    .dash-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+        .dash-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+
+        .dash-header .dash-sub {
+            color: #8a97ac;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+    .dash-asof {
+        font-size: 0.82rem;
+        color: #8a97ac;
+        background: #ffffff;
+        border: 1px solid #e7ebf2;
+        padding: 7px 14px;
+        border-radius: 8px;
+    }
+
+    /* ---------- Stat cards ---------- */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    @@media (max-width: 1200px) {
+        .stat-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .stat-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .stat-card {
+        background: var(--um-card-bg);
+        border: 1px solid #e7ebf2;
+        border-radius: 12px;
+        padding: 20px 20px 18px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+        .stat-card .stat-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .stat-card .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            background: var(--um-accent-dim);
+            color: var(--um-accent);
+        }
+
+        .stat-card.is-warn .stat-icon {
+            background: rgba(251, 191, 36, 0.14);
+            color: #d97706;
+        }
+
+        .stat-card.is-ok .stat-icon {
+            background: rgba(52, 211, 153, 0.14);
+            color: #059669;
+        }
+
+        .stat-card.is-info .stat-icon {
+            background: rgba(167, 139, 250, 0.14);
+            color: #7c3aed;
+        }
+
+        .stat-card .stat-delta {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+    .stat-delta.up {
+        color: #059669;
+        background: rgba(5, 150, 105, 0.1);
+    }
+
+    .stat-delta.down {
+        color: #e11d48;
+        background: rgba(225, 29, 72, 0.1);
+    }
+
+    .stat-card .stat-value {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #1e293b;
+        letter-spacing: -0.02em;
+        margin-top: 14px;
+        line-height: 1;
+    }
+
+    .stat-card .stat-label {
+        font-size: 0.85rem;
+        color: #8a97ac;
+        margin-top: 6px;
+        font-weight: 500;
+    }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: var(--um-card-bg);
+        border: 1px solid #e7ebf2;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        padding: 20px 22px;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+        .panel-head h2 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .panel-head .panel-sub {
+            font-size: 0.8rem;
+            color: #8a97ac;
+            margin-top: 2px;
+        }
+
+    .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+
+    .legend-item {
+        font-size: 0.78rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        margin-right: 14px;
+    }
+
+    /* ---------- Activity list ---------- */
+    .activity-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid #f0f2f6;
+    }
+
+        .activity-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-row:first-child {
+            padding-top: 0;
+        }
+
+    .activity-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--um-panel-2);
+        color: var(--um-accent);
+        font-weight: 700;
+        font-size: 0.78rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .activity-text {
+        font-size: 0.86rem;
+        color: #334155;
+        flex: 1;
+    }
+
+        .activity-text b {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+    .activity-time {
+        font-size: 0.76rem;
+        color: #9aa5b5;
+        white-space: nowrap;
+    }
+
+    .badge-role {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--um-accent-dim);
+        color: #0369a1;
+    }
+
+    /* ---------- Table ---------- */
+    .dash-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .dash-table th {
+            text-align: left;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #9aa5b5;
+            font-weight: 600;
+            padding: 0 10px 10px;
+            border-bottom: 1px solid #eef1f6;
+        }
+
+        .dash-table td {
+            padding: 12px 10px;
+            font-size: 0.86rem;
+            color: #334155;
+            border-bottom: 1px solid #f4f6fa;
+            vertical-align: middle;
+        }
+
+        .dash-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .status-pill {
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+
+        .status-pill.active {
+            background: rgba(5, 150, 105, 0.1);
+            color: #059669;
+        }
+
+        .status-pill.pending {
+            background: rgba(217, 119, 6, 0.1);
+            color: #d97706;
+        }
+
+        .status-pill.inactive {
+            background: rgba(100, 116, 139, 0.12);
+            color: #64748b;
+        }
+
+    .name-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .name-cell .mini-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+</style>
+
+<div class="dash-wrap">
+
+    <div class="dash-header">
+        <div>
+            <h1>Dashboard</h1>
+            <div class="dash-sub">An overview of users, roles, and recent account activity.</div>
+        </div>
+        <div class="dash-asof">Updated moments ago</div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-team-line"></i></div>
+                <span class="stat-delta up">+4.2%</span>
+            </div>
+            <div class="stat-value">1,284</div>
+            <div class="stat-label">Total users</div>
+        </div>
+
+        <div class="stat-card is-ok">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-user-follow-line"></i></div>
+                <span class="stat-delta up">+12</span>
+            </div>
+            <div class="stat-value">946</div>
+            <div class="stat-label">Active this month</div>
+        </div>
+
+        <div class="stat-card is-warn">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-time-line"></i></div>
+                <span class="stat-delta down">-3</span>
+            </div>
+            <div class="stat-value">27</div>
+            <div class="stat-label">Pending approvals</div>
+        </div>
+
+        <div class="stat-card is-info">
+            <div class="stat-top">
+                <div class="stat-icon"><i class="ri-shield-keyhole-line"></i></div>
+                <span class="stat-delta up">+2</span>
+            </div>
+            <div class="stat-value">18</div>
+            <div class="stat-label">Roles configured</div>
+        </div>
+
+    </div>
+
+    <!-- Chart + Activity -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-lg-8">
+            <div class="panel h-100">
+                <div class="panel-head">
+                    <div>
+                        <h2>User growth</h2>
+                        <div class="panel-sub">New vs. active users over the last 6 months</div>
+                    </div>
+                    <div class="d-flex">
+                        <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>New signups</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#c7d2e1;"></span>Active users</span>
+                    </div>
+                </div>
+                <canvas id="growthChart" height="110"></canvas>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel h-100">
+                <div class="panel-head">
+                    <div>
+                        <h2>Recent activity</h2>
+                        <div class="panel-sub">Latest account events</div>
+                    </div>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-avatar">RS</div>
+                    <div class="activity-text"><b>Ravindu Senanayake</b> was added to <b>Finance</b></div>
+                </div>
+                <div class="activity-row">
+                    <div class="activity-time" style="margin-left:46px;">2 min ago</div>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-avatar">NP</div>
+                    <div class="activity-text"><b>Nadeesha Perera</b> role changed to <span class="badge-role">Admin</span></div>
+                </div>
+                <div class="activity-row">
+                    <div class="activity-time" style="margin-left:46px;">41 min ago</div>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-avatar">KF</div>
+                    <div class="activity-text"><b>Kasun Fernando</b> account deactivated</div>
+                </div>
+                <div class="activity-row">
+                    <div class="activity-time" style="margin-left:46px;">Yesterday</div>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-avatar">DW</div>
+                    <div class="activity-text"><b>Dilani Wickrama</b> updated permissions for <b>Reports</b></div>
+                </div>
+                <div class="activity-row">
+                    <div class="activity-time" style="margin-left:46px;">2 days ago</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent users table -->
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Recently added users</h2>
+                <div class="panel-sub">The newest accounts created in the system</div>
+            </div>
+        </div>
+
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="name-cell">
+                            <span class="mini-avatar">TM</span>
+                            Tosha Minner
+                        </div>
+                    </td>
+                    <td>IT</td>
+                    <td>Senior Software Engineer</td>
+                    <td><span class="status-pill active">Active</span></td>
+                    <td>Dec 15, 2026</td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="name-cell">
+                            <span class="mini-avatar">RS</span>
+                            Ravindu Senanayake
+                        </div>
+                    </td>
+                    <td>Finance</td>
+                    <td>Accountant</td>
+                    <td><span class="status-pill active">Active</span></td>
+                    <td>Dec 15, 2026</td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="name-cell">
+                            <span class="mini-avatar">NP</span>
+                            Nadeesha Perera
+                        </div>
+                    </td>
+                    <td>Operations</td>
+                    <td>Admin</td>
+                    <td><span class="status-pill pending">Pending</span></td>
+                    <td>Dec 14, 2026</td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="name-cell">
+                            <span class="mini-avatar">KF</span>
+                            Kasun Fernando
+                        </div>
+                    </td>
+                    <td>HR</td>
+                    <td>HR Executive</td>
+                    <td><span class="status-pill inactive">Inactive</span></td>
+                    <td>Dec 10, 2026</td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="name-cell">
+                            <span class="mini-avatar">DW</span>
+                            Dilani Wickrama
+                        </div>
+                    </td>
+                    <td>IT</td>
+                    <td>QA Engineer</td>
+                    <td><span class="status-pill active">Active</span></td>
+                    <td>Dec 9, 2026</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
 </div>
 
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var ctx = document.getElementById('growthChart');
+            if (!ctx || typeof Chart === 'undefined') return;
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'New signups',
+                            data: [38, 52, 44, 61, 58, 72],
+                            backgroundColor: '#38bdf8',
+                            borderRadius: 6,
+                            maxBarThickness: 26
+                        },
+                        {
+                            label: 'Active users',
+                            data: [640, 705, 742, 790, 860, 946],
+                            type: 'line',
+                            borderColor: '#94a3b8',
+                            backgroundColor: 'transparent',
+                            tension: 0.35,
+                            yAxisID: 'y1',
+                            pointRadius: 3,
+                            pointBackgroundColor: '#94a3b8'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9aa5b5', font: { size: 11 } }
+                        },
+                        y: {
+                            position: 'left',
+                            grid: { color: '#f0f2f6' },
+                            ticks: { color: '#9aa5b5', font: { size: 11 } }
+                        },
+                        y1: {
+                            position: 'right',
+                            grid: { display: false },
+                            ticks: { color: '#9aa5b5', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

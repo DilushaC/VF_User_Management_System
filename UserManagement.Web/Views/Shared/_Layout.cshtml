@@ -78,7 +78,39 @@
 
     <link href="~/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
 
+    <!-- Google Fonts (matches the login page) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        /*
+                  Theme override layer.
+                  app.min.css stays linked above (unchanged) so the sidebar collapse,
+                  responsive breakpoints and other behavior driven by app.min.js keep
+                  working exactly as before. Everything below only overrides colors,
+                  spacing and type on top of the existing theme classes — it does not
+                  rename or remove any class the theme or its JS depends on.
+                  Same design tokens as the login page (Login.cshtml) for consistency.
+                */
+
+        :root {
+            --um-bg: #0b1220;
+            --um-panel: #111a2c;
+            --um-panel-2: #16203a;
+            --um-line: rgba(148, 163, 184, 0.14);
+            --um-text: #f1f5f9;
+            --um-muted: #8a97ac;
+            --um-accent: #38bdf8;
+            --um-accent-dim: rgba(56, 189, 248, 0.14);
+            --um-content-bg: #f4f6fa;
+            --um-card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--um-content-bg);
+        }
 
         .page-fade {
             opacity: 0;
@@ -89,24 +121,111 @@
                 opacity: 1;
             }
 
-        .side-nav-link.active,
-        .menu-item.active {
-            background-color: rgba(114, 124, 245, 0.12) !important;
-            border-radius: 8px;
-            font-weight: 600;
+        /* ---------- Navbar ---------- */
+        .navbar-custom {
+            background: var(--um-bg) !important;
+            border-bottom: 1px solid var(--um-line);
+        }
+
+            .navbar-custom .button-toggle-menu,
+            .navbar-custom .nav-link {
+                color: var(--um-muted) !important;
+            }
+
+                .navbar-custom .button-toggle-menu:hover,
+                .navbar-custom .nav-link:hover {
+                    color: var(--um-text) !important;
+                }
+
+            .navbar-custom .fw-semibold {
+                color: var(--um-text) !important;
+                font-weight: 700 !important;
+                letter-spacing: -0.01em;
+            }
+
+            .navbar-custom .nav-user {
+                background: transparent !important;
+            }
+
+                .navbar-custom .nav-user h5 {
+                    color: var(--um-text) !important;
+                    font-weight: 600;
+                }
+
+                .navbar-custom .nav-user.show,
+                .navbar-custom .dropdown.show .nav-user {
+                    background: var(--um-panel-2) !important;
+                    border-radius: 8px;
+                }
+
+                .navbar-custom .nav-user small {
+                    color: var(--um-muted) !important;
+                }
+
+        .profile-dropdown {
+            background: var(--um-panel) !important;
+            border: 1px solid var(--um-line) !important;
+        }
+
+            .profile-dropdown .dropdown-item {
+                color: var(--um-text) !important;
+            }
+
+                .profile-dropdown .dropdown-item:hover {
+                    background: var(--um-panel-2) !important;
+                    color: var(--um-accent) !important;
+                }
+
+        /* ---------- Sidebar ---------- */
+        .leftside-menu {
+            background: var(--um-bg) !important;
+            border-right: 1px solid var(--um-line);
+        }
+
+        .leftbar-user-name {
+            color: var(--um-text) !important;
+        }
+
+        .side-nav-title {
+            color: var(--um-muted) !important;
         }
 
         .side-nav-link,
         .menu-item {
+            color: var(--um-muted) !important;
             transition: all 0.2s ease-in-out;
             border-radius: 8px;
         }
 
+            .side-nav-link i,
+            .menu-item i {
+                color: var(--um-muted) !important;
+            }
+
             .side-nav-link:hover,
             .menu-item:hover {
                 transform: translateX(3px);
-                background-color: rgba(114, 124, 245, 0.08);
+                background-color: var(--um-panel-2) !important;
+                color: var(--um-text) !important;
             }
+
+                .side-nav-link:hover i,
+                .menu-item:hover i {
+                    color: var(--um-accent) !important;
+                }
+
+            .side-nav-link.active,
+            .menu-item.active {
+                background-color: var(--um-accent-dim) !important;
+                border-radius: 8px;
+                font-weight: 600;
+                color: var(--um-accent) !important;
+            }
+
+                .side-nav-link.active i,
+                .menu-item.active i {
+                    color: var(--um-accent) !important;
+                }
 
         .side-nav-second-level .menu-item,
         .side-nav-third-level .menu-item {
@@ -120,6 +239,26 @@
             opacity: 0.7;
         }
 
+        /* ---------- Content area ---------- */
+        .content-page {
+            background-color: var(--um-content-bg) !important;
+        }
+
+        .card {
+            border: 1px solid #e7ebf2 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        }
+
+        /* ---------- Footer ---------- */
+        .footer {
+            background-color: var(--um-card-bg);
+            border-top: 1px solid #e7ebf2;
+        }
+
+            .footer-links,
+            .footer .text-muted {
+                color: var(--um-muted) !important;
+            }
     </style>
 
 
@@ -220,7 +359,7 @@
                                 var mainCollapseId = $"sidebar_{mainMenu.Id}";
 
                                 bool isMainActive = matches(mainMenu.PageUrl) || level1Menus.Any(l1 =>
-                                matches(l1.PageUrl)|| menus.Any(l2 => l2.ParentMenuItemId == l1.Id && l2.IsActive && matches(l2.PageUrl)));
+                                matches(l1.PageUrl) || menus.Any(l2 => l2.ParentMenuItemId == l1.Id && l2.IsActive && matches(l2.PageUrl)));
 
                                 @if (level1Menus.Any())
                                 {
@@ -231,19 +370,19 @@
                                            href="#@mainCollapseId"
                                            aria-expanded="@(isMainActive.ToString().ToLower())">
 
-                                            <i class="@(string.IsNullOrWhiteSpace(mainMenu.IconClass) ? "ri-asterisk": mainMenu.IconClass)"></i>
+                                            <i class="@(string.IsNullOrWhiteSpace(mainMenu.IconClass) ? "ri-asterisk" : mainMenu.IconClass)"></i>
 
-                                <span class="fw-semibold">
-                                    @mainMenu.MenuTitle
-                                </span>
-                                <span class="menu-arrow"></span>
+                                            <span class="fw-semibold">
+                                                @mainMenu.MenuTitle
+                                            </span>
+                                            <span class="menu-arrow"></span>
                                         </a>
                                         <div class="collapse @(isMainActive ? "show" : "")"
                                              id="@mainCollapseId">
 
                                             <ul class="side-nav-second-level">
 
-                                    @foreach (var level1 in level1Menus)
+                                                @foreach (var level1 in level1Menus)
                                                 {
                                                     var level2Menus = menus
                                                     .Where(m => m.ParentMenuItemId == level1.Id && m.IsActive)
@@ -323,13 +462,13 @@
 
                                             <i class="@(string.IsNullOrWhiteSpace(mainMenu.IconClass) ? "ri-asterisk" : mainMenu.IconClass)"></i>
 
-                                <span class="fw-semibold">
-                                    @mainMenu.MenuTitle
-                                </span>
-                                </a>
+                                            <span class="fw-semibold">
+                                                @mainMenu.MenuTitle
+                                            </span>
+                                        </a>
 
                                     </li>
-                                 }
+                                }
                             }
                         }
 
@@ -352,7 +491,7 @@
                     </div>
                     <div class="col-md-6">
                         <div class="text-md-end footer-links d-none d-md-block">
-                            <script>document.write(new Date().getFullYear())</script> © Vallibel Finance - User Management System
+                            <script>document.write(new Date().getFullYear())</script> ©Vallibel Finance - User Management System
                         </div>
                     </div>
                 </div>
@@ -363,7 +502,7 @@
     <script src="~/assets/lib/jquery/jquery.min.js"></script>
 
     @* <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script> *@
-@*     <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
+    @*     <script src="~/lib/jquery-validation/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script> *@
 
     <script src="~/assets/js/vendor.min.js"></script>
