@@ -24,22 +24,26 @@
 
     <style>
         /*
-                                  NOTE: app.min.css is intentionally NOT linked on this page.
-                                  That theme stylesheet owns classes like .auth-fluid, .card-body,
-                                  .form-control, .btn-primary, .form-label, etc. and was injecting
-                                  its own panels/colors into this page. Every element on this page
-                                  uses a "lc-" (login-console) prefixed class that does not exist
-                                  anywhere in app.min.css, so there is nothing left to collide with.
-                                  If you need app.min.css for shared chrome elsewhere, that's fine —
-                                  just don't link it on this page.
+                                          NOTE: app.min.css is intentionally NOT linked on this page.
+                                          That theme stylesheet owns classes like .auth-fluid, .card-body,
+                                          .form-control, .btn-primary, .form-label, etc. and was injecting
+                                          its own panels/colors into this page. Every element on this page
+                                          uses a "lc-" (login-console) prefixed class that does not exist
+                                          anywhere in app.min.css, so there is nothing left to collide with.
+                                          If you need app.min.css for shared chrome elsewhere, that's fine —
+                                          just don't link it on this page.
 
-                                  LIQUID GLASS UPDATE: this page now sits on a vivid blue gradient
-                                  with soft drifting light "blobs" behind everything, and every
-                                  surface (illustration pane, login card, inputs, button) is a
-                                  frosted translucent glass layer (backdrop-filter blur + saturate),
-                                  with a bright 1px highlight border and soft shadow, in the style
-                                  of iOS "liquid glass" material.
-                                */
+                                          LIQUID GLASS UPDATE: this page now sits on a vivid blue gradient
+                                          with soft drifting light "blobs" behind everything, and every
+                                          surface (illustration pane, login card, inputs, button) is a
+                                          frosted translucent glass layer (backdrop-filter blur + saturate),
+                                          with a bright 1px highlight border and soft shadow, in the style
+                                          of iOS "liquid glass" material.
+
+                                          SWEETALERT UPDATE: the Login/loading/error popups now use the
+                                          same frosted glass material instead of SweetAlert2's default
+                                          flat white panel + dark dim backdrop (see .lc-swal-* below).
+                                        */
 
         *, *::before, *::after {
             box-sizing: border-box;
@@ -535,6 +539,68 @@
                 animation: none !important;
             }
         }
+
+        /* ---------- Liquid glass SweetAlert2 ---------- */
+        .lc-swal-popup {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.35) 100%) !important;
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid var(--glass-highlight);
+            border-radius: 24px !important;
+            box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+            .lc-swal-popup .swal2-title {
+                color: var(--text) !important;
+                font-family: 'Inter', sans-serif;
+                font-weight: 800;
+            }
+
+            .lc-swal-popup .swal2-html-container {
+                color: var(--muted) !important;
+                font-family: 'Inter', sans-serif;
+                font-weight: 500;
+            }
+
+            .lc-swal-popup .swal2-confirm {
+                background: linear-gradient(165deg, rgba(60, 120, 230, 0.95), rgba(29, 78, 216, 0.95)) !important;
+                border-radius: 14px !important;
+                box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+                font-weight: 700 !important;
+            }
+
+            .lc-swal-popup .swal2-cancel {
+                background: rgba(255, 255, 255, 0.5) !important;
+                color: var(--text) !important;
+                border-radius: 14px !important;
+                font-weight: 700 !important;
+                border: 1px solid rgba(255, 255, 255, 0.7);
+            }
+
+        /* translucent backdrop behind the popup instead of the default dark dim */
+        .lc-swal-backdrop {
+            background: rgba(63, 122, 224, 0.25) !important;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        /* glass ring for the loading spinner, instead of default colors */
+        .lc-swal-popup .swal2-loader {
+            border-color: var(--accent) transparent var(--accent) transparent !important;
+        }
+
+        /* success icon ring tinted to match the accent green */
+        .lc-swal-popup .swal2-icon.swal2-success [class^='swal2-success-line'] {
+            background-color: #22c55e !important;
+        }
+
+        .lc-swal-popup .swal2-icon.swal2-error {
+            border-color: var(--danger) !important;
+        }
+
+            .lc-swal-popup .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+                background-color: var(--danger) !important;
+            }
     </style>
 
 </head>
@@ -753,6 +819,10 @@
                         title: "Please wait...",
                         text: "Checking credentials",
                         allowOutsideClick: false,
+                        customClass: {
+                            popup: 'lc-swal-popup',
+                            backdrop: 'lc-swal-backdrop'
+                        },
                         didOpen: () => {
                             Swal.showLoading();
                         }
@@ -772,7 +842,11 @@
                             text: "Welcome back " + username,
                             icon: 'success',
                             timer: 1500,
-                            showConfirmButton: false
+                            showConfirmButton: false,
+                            customClass: {
+                                popup: 'lc-swal-popup',
+                                backdrop: 'lc-swal-backdrop'
+                            }
                         }).then(() => {
                             window.location.href = response.redirectUrl;
                         });
@@ -786,7 +860,11 @@
                         Swal.fire({
                             title: "Login Failed!",
                             text: response.message,
-                            icon: "error"
+                            icon: "error",
+                            customClass: {
+                                popup: 'lc-swal-popup',
+                                backdrop: 'lc-swal-backdrop'
+                            }
                         });
 
                     }
@@ -798,7 +876,11 @@
                     Swal.fire({
                         icon: 'error',
                         title: 'Error',
-                        text: 'Something went wrong! Please try again.'
+                        text: 'Something went wrong! Please try again.',
+                        customClass: {
+                            popup: 'lc-swal-popup',
+                            backdrop: 'lc-swal-backdrop'
+                        }
                     });
                 }
             });
